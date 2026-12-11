@@ -113,14 +113,14 @@ function checkIdle() {
     showIdleCountdown();
 }
 
-/** 在登入者列顯示「4:32 後自動登出」，剩不到 1 分鐘時變紅色 */
+/** 在登入者列顯示「1:32 後自動登出」，剩不到 30 秒時加上 low 樣式提醒 */
 function showIdleCountdown() {
     const el = document.querySelector(".idle-timer");
     if (!el) return;
     const last = lastActiveAt() || Date.now();
     const left = Math.max(0, Math.ceil((IDLE_LIMIT_MS - (Date.now() - last)) / 1000));
-    el.textContent = "⏱ " + Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") + " 後自動登出";
-    el.style.color = left < 60 ? "#dc3545" : "#888";
+    el.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") + " 後自動登出";
+    el.classList.toggle("low", left < 30);
 }
 
 let idleWatchStarted = false;
@@ -196,11 +196,12 @@ async function logout() {
     location.replace(LOGIN_PAGE);
 }
 
-/** 在指定元素顯示「姓名（職稱） 登出」，下一行顯示自動登出的倒數 */
+/** 在指定元素顯示「姓名（職稱）」、自動登出的倒數與「登出」。樣式在 theme.css */
 function renderUserBar(el, session) {
     el.textContent = "";
     const who = document.createElement("span");
-    who.textContent = "👤 " + session.user.name + (session.user.role ? "（" + session.user.role + "）" : "");
+    who.className = "user-name";
+    who.textContent = session.user.name + (session.user.role ? "（" + session.user.role + "）" : "");
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "logout-btn";
@@ -208,8 +209,6 @@ function renderUserBar(el, session) {
     btn.addEventListener("click", () => { btn.disabled = true; logout(); });
     const timer = document.createElement("span");
     timer.className = "idle-timer";
-    timer.style.cssText = "flex-basis:100%;text-align:center;font-size:13px;color:#888;";
-    el.style.flexWrap = "wrap";
-    el.append(who, btn, timer);
+    el.append(who, timer, btn);
     showIdleCountdown();
 }

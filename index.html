@@ -3,56 +3,52 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
     <title>設備掃描借用／歸還系統</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;600&display=swap">
+    <link rel="stylesheet" href="theme.css?v=1">
     <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
-    <script src="auth.js?v=7"></script>
-    <style>
-        body { font-family: sans-serif; text-align: center; padding: 20px; background-color: #f8f9fa; }
-        #reader { width: 100%; max-width: 450px; margin: 0 auto; background: black; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); overflow: hidden; }
-        #result { margin-top: 25px; font-size: 18px; font-weight: bold; color: #333; white-space: pre-wrap; line-height: 1.5; min-height: 60px; }
-        #camera-select { margin-bottom: 15px; padding: 8px; font-size: 16px; border-radius: 5px; width: 100%; max-width: 300px; }
-
-        /* 借用／歸還 模式切換按鈕 */
-        #mode-bar { display: flex; justify-content: center; gap: 12px; margin-bottom: 15px; }
-        .mode-btn {
-            flex: 1; max-width: 160px; padding: 12px 0; font-size: 18px; font-weight: bold;
-            border: 2px solid #ccc; border-radius: 8px; background: #fff; color: #666; cursor: pointer;
-        }
-        .mode-btn.active-borrow { background: #0d6efd; border-color: #0d6efd; color: #fff; }
-        .mode-btn.active-return { background: #198754; border-color: #198754; color: #fff; }
-        #mode-hint { font-size: 16px; margin-bottom: 10px; color: #555; }
-
-        /* 登入者與登出按鈕 */
-        #user-bar { display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 15px; font-size: 15px; color: #333; }
-        .logout-btn { padding: 5px 14px; font-size: 14px; border: 1px solid #dc3545; border-radius: 6px; background: #fff; color: #dc3545; cursor: pointer; }
-
-        /* 開啟狀態總覽分頁的連結按鈕 */
-        .status-link {
-            display: inline-block; margin-bottom: 15px; padding: 8px 18px; font-size: 15px;
-            border-radius: 6px; background: #6c757d; color: #fff; text-decoration: none;
-        }
-    </style>
+    <script src="auth.js?v=8"></script>
 </head>
 <body>
-    <h2>📷 設備掃描借用／歸還系統</h2>
-    <div id="user-bar"></div>
+    <div class="page">
+        <header class="nav">
+            <a class="logo" href="index.html" aria-label="設備借還系統"><svg viewBox="0 0 20 20" aria-hidden="true"><defs><linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8052ff"/><stop offset="1" stop-color="#15846e"/></linearGradient></defs><path d="M3 2.5 18 8 7.5 18z" fill="url(#logo-g)"/></svg><span>設備借還</span></a>
+            <nav class="nav-links" aria-label="頁面">
+                <a class="active" href="index.html" aria-current="page">掃描</a>
+                <a href="status.html" target="_blank" rel="noopener">總覽</a>
+            </nav>
+            <div id="user-bar" class="user-bar"></div>
+        </header>
 
-    <!-- 模式切換：借用 or 歸還 -->
-    <div id="mode-bar">
-        <button id="btn-borrow" class="mode-btn active-borrow" onclick="setMode('borrow')">📤 借用</button>
-        <button id="btn-return" class="mode-btn" onclick="setMode('return')">📥 歸還</button>
+        <main class="scan">
+            <!-- 模式：最大的字就是目前的模式 -->
+            <section>
+                <p class="eyebrow">目前模式</p>
+                <div class="mode-head">
+                    <h1 class="display" id="mode-title">借用</h1>
+                    <div id="mode-bar" class="mode-bar" role="group" aria-label="切換借用或歸還">
+                        <button id="btn-borrow" class="mode-btn active" type="button" aria-pressed="true" onclick="setMode('borrow')">借用</button>
+                        <button id="btn-return" class="mode-btn" type="button" aria-pressed="false" onclick="setMode('return')">歸還</button>
+                    </div>
+                </div>
+                <p class="lead" id="mode-hint">掃描後，設備狀態會改為「借出中」。</p>
+            </section>
+
+            <!-- 相機與掃描結果 -->
+            <section class="scan-stage">
+                <div id="reader"></div>
+                <div class="camera-field">
+                    <label class="field-label" for="camera-select">鏡頭</label>
+                    <select id="camera-select"></select>
+                </div>
+                <!-- 手機上固定在螢幕底部，掃完不用捲動就看得到結果 -->
+                <div id="result" data-state="idle" role="status" aria-live="polite">相機啟動中，請稍候...</div>
+            </section>
+        </main>
     </div>
-    <div id="mode-hint">目前模式：<b>借用</b>（掃描後狀態改為「借出中」）</div>
-
-    <!-- 在新分頁開啟設備狀態總覽 -->
-    <a class="status-link" href="status.html" target="_blank" rel="noopener">📋 開啟設備狀態總覽（新分頁）</a>
-    <br>
-
-    <!-- 手動選擇鏡頭的下拉選單 -->
-    <select id="camera-select"></select>
-
-    <div id="reader"></div>
-    <div id="result">相機啟動中，請稍候...</div>
 
     <script>
         // 後台網址（API_URL）與登入功能在 auth.js
@@ -66,20 +62,27 @@
         const cameraSelect = document.getElementById('camera-select');
         const resultDiv = document.getElementById('result');
 
+        // 顯示掃描結果。state 決定樣式：idle 待命、busy 處理中、ok 成功、error 失敗（顏色在 theme.css）
+        function showResult(state, text) {
+            resultDiv.dataset.state = state;
+            resultDiv.innerText = text;
+        }
+
         // 切換借用／歸還模式
         function setMode(mode) {
             currentMode = mode;
             const btnBorrow = document.getElementById('btn-borrow');
             const btnReturn = document.getElementById('btn-return');
-            btnBorrow.className = "mode-btn" + (mode === "borrow" ? " active-borrow" : "");
-            btnReturn.className = "mode-btn" + (mode === "return" ? " active-return" : "");
-            document.getElementById('mode-hint').innerHTML = mode === "borrow"
-                ? "目前模式：<b>借用</b>（掃描後狀態改為「借出中」）"
-                : "目前模式：<b>歸還</b>（掃描後狀態改為「可借用」）";
-            if (!isProcessing) {
-                resultDiv.style.color = "#333";
-                resultDiv.innerText = "請對準 QR Code 進行掃描...";
-            }
+            btnBorrow.classList.toggle("active", mode === "borrow");
+            btnReturn.classList.toggle("active", mode === "return");
+            btnBorrow.setAttribute("aria-pressed", String(mode === "borrow"));
+            btnReturn.setAttribute("aria-pressed", String(mode === "return"));
+            // 頁面最大的字就是目前的模式，一眼就知道現在掃下去是借還是還
+            document.getElementById('mode-title').innerText = mode === "borrow" ? "借用" : "歸還";
+            document.getElementById('mode-hint').innerText = mode === "borrow"
+                ? "掃描後，設備狀態會改為「借出中」。"
+                : "掃描後，設備狀態會改為「可借用」。只有借出的人可以歸還。";
+            if (!isProcessing) showResult("idle", "請對準 QR Code 進行掃描...");
         }
 
         function onScanSuccess(decodedText) {
@@ -94,23 +97,19 @@
             decodedText = decodedText.trim();
 
             const actionText = currentMode === "borrow" ? "借用" : "歸還";
-            resultDiv.style.color = "#0056b3";
-            resultDiv.innerText = `讀取到編號：${decodedText}\n${actionText}處理中...`;
+            showResult("busy", `讀取到編號：${decodedText}\n${actionText}處理中...`);
 
             // 依目前模式把 action 與登入 token 一起送給後台
             api({ action: currentMode, id: decodedText })
                 .then(data => {
-                    resultDiv.style.color = data.ok ? "green" : "red";
-                    resultDiv.innerText = data.message || (data.ok ? "完成" : "操作失敗");
+                    showResult(data.ok ? "ok" : "error", data.message || (data.ok ? "完成" : "操作失敗"));
                     setTimeout(() => {
                         isProcessing = false;
-                        resultDiv.style.color = "#333";
-                        resultDiv.innerText = "請對準下一個 QR Code 進行掃描...";
+                        showResult("idle", "請對準下一個 QR Code 進行掃描...");
                     }, 3500);
                 })
                 .catch(error => {
-                    resultDiv.style.color = "red";
-                    resultDiv.innerText = "系統連線錯誤！";
+                    showResult("error", "系統連線錯誤！");
                     setTimeout(() => { isProcessing = false; }, 3500);
                 });
         }
@@ -118,7 +117,7 @@
         // 啟動指定鏡頭的函數
         function startCamera(cameraId) {
             html5QrCode.start(cameraId, config, onScanSuccess)
-                .then(() => { resultDiv.innerText = "請對準 QR Code 進行掃描..."; })
+                .then(() => { showResult("idle", "請對準 QR Code 進行掃描..."); })
                 .catch(err => { console.error(err); });
         }
 
@@ -145,7 +144,7 @@
                 });
             }
         }).catch(err => {
-            resultDiv.innerText = "無法取得相機清單，請確認權限。";
+            showResult("error", "無法取得相機清單，請確認權限。");
         });
     </script>
 </body>

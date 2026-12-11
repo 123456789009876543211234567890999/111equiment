@@ -3,94 +3,68 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
     <title>設備狀態總覽</title>
-    <script src="auth.js?v=7"></script>
-    <style>
-        * { box-sizing: border-box; }
-        body { font-family: sans-serif; margin: 0; padding: 16px; background: #f8f9fa; color: #222; }
-        h2 { text-align: center; margin: 8px 0 4px; }
-        .toolbar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin-bottom: 14px; font-size: 14px; color: #555; }
-        .toolbar button { padding: 8px 16px; font-size: 15px; border: none; border-radius: 6px; background: #0d6efd; color: #fff; cursor: pointer; }
-        .toolbar button:disabled { background: #9bb8e8; }
-        #user-bar { display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 15px; }
-        .logout-btn { padding: 5px 14px; font-size: 14px; border: 1px solid #dc3545; border-radius: 6px; background: #fff; color: #dc3545; cursor: pointer; }
-
-        .summary { display: flex; justify-content: center; gap: 12px; margin-bottom: 16px; }
-        .card { flex: 1; max-width: 180px; padding: 12px; border-radius: 10px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.08); text-align: center; }
-        .card .num { font-size: 30px; font-weight: bold; }
-        .card .label { font-size: 13px; color: #666; }
-        .card.ok .num { color: #198754; }
-        .card.out .num { color: #dc3545; }
-        .card[data-filter] { cursor: pointer; border: 2px solid transparent; -webkit-tap-highlight-color: transparent; }
-        .card[data-filter].active { border-color: #0d6efd; background: #f0f6ff; }
-        .card.ok[data-filter].active { border-color: #198754; background: #f1faf5; }
-        .card.out[data-filter].active { border-color: #dc3545; background: #fdf3f4; }
-
-        .section { background: #fff; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 12px; margin-bottom: 16px; max-width: 900px; margin-left: auto; margin-right: auto; }
-        .section h3 { margin: 4px 0 10px; font-size: 17px; }
-        table { width: 100%; border-collapse: collapse; font-size: 15px; }
-        th, td { padding: 8px 6px; border-bottom: 1px solid #eee; text-align: left; }
-        th { background: #f1f3f5; font-weight: bold; }
-        tr:last-child td { border-bottom: none; }
-
-        .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: bold; }
-        .badge.ok { background: #d1e7dd; color: #0f5132; }
-        .badge.out { background: #f8d7da; color: #842029; }
-        .badge.other { background: #e2e3e5; color: #41464b; }
-        .act-borrow { color: #0d6efd; font-weight: bold; }
-        .act-return { color: #198754; font-weight: bold; }
-
-        .filter { display: flex; gap: 8px; margin-bottom: 10px; }
-        .filter input { flex: 1; padding: 8px; font-size: 15px; border: 1px solid #ccc; border-radius: 6px; }
-        .filter select { padding: 8px; font-size: 15px; border: 1px solid #ccc; border-radius: 6px; }
-        .empty { text-align: center; color: #888; padding: 16px; }
-        #error { text-align: center; color: #dc3545; font-weight: bold; min-height: 20px; }
-        @media (max-width: 480px) {
-            table { font-size: 13px; }
-            th, td { padding: 6px 4px; }
-            .hide-sm { display: none; }
-        }
-    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;600&display=swap">
+    <link rel="stylesheet" href="theme.css?v=1">
+    <script src="auth.js?v=8"></script>
 </head>
 <body>
-    <h2>📋 設備狀態總覽</h2>
-    <div id="user-bar"></div>
-    <div class="toolbar">
-        <span id="updated">載入中...</span>
-        <button id="refresh-btn" onclick="loadAll()">🔄 立即更新</button>
-        <label><input type="checkbox" id="auto" checked> 每 10 秒自動更新</label>
-    </div>
-    <div id="error"></div>
+    <div class="page">
+        <header class="nav">
+            <a class="logo" href="index.html" aria-label="設備借還系統"><svg viewBox="0 0 20 20" aria-hidden="true"><defs><linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8052ff"/><stop offset="1" stop-color="#15846e"/></linearGradient></defs><path d="M3 2.5 18 8 7.5 18z" fill="url(#logo-g)"/></svg><span>設備借還</span></a>
+            <nav class="nav-links" aria-label="頁面">
+                <a href="index.html">掃描</a>
+                <a class="active" href="status.html" aria-current="page">總覽</a>
+            </nav>
+            <div id="user-bar" class="user-bar"></div>
+        </header>
 
-    <div class="summary">
-        <!-- 點擊統計數字可切換下方清單：全部／可借用／借出中 -->
-        <div class="card active" data-filter="" role="button" tabindex="0" title="顯示全部設備"><div class="num" id="n-total">-</div><div class="label">設備總數</div></div>
-        <div class="card ok" data-filter="可借用" role="button" tabindex="0" title="只顯示可借用的設備"><div class="num" id="n-ok">-</div><div class="label">可借用</div></div>
-        <div class="card out" data-filter="借出中" role="button" tabindex="0" title="只顯示借出中的設備"><div class="num" id="n-out">-</div><div class="label">借出中</div></div>
-    </div>
+        <main class="status">
+            <section class="status-intro">
+                <h1 class="eyebrow">設備狀態總覽</h1>
+                <div class="summary">
+                    <!-- 點擊統計數字可切換清單：全部／可借用／借出中 -->
+                    <div class="card active" data-filter="" role="button" tabindex="0" title="顯示全部設備"><div class="num" id="n-total">-</div><div class="label">設備總數</div></div>
+                    <div class="card ok" data-filter="可借用" role="button" tabindex="0" title="只顯示可借用的設備"><div class="num" id="n-ok">-</div><div class="label">可借用</div></div>
+                    <div class="card out" data-filter="借出中" role="button" tabindex="0" title="只顯示借出中的設備"><div class="num" id="n-out">-</div><div class="label">借出中</div></div>
+                </div>
+                <div class="toolbar">
+                    <button id="refresh-btn" class="btn" type="button" onclick="loadAll()">立即更新</button>
+                    <label class="check"><input type="checkbox" id="auto" checked> 每 10 秒自動更新</label>
+                    <span id="updated" class="caption">載入中...</span>
+                </div>
+                <div id="error" role="alert"></div>
+            </section>
 
-    <div class="section">
-        <h3>設備清單</h3>
-        <div class="filter">
-            <input id="search" type="text" placeholder="搜尋編號／名稱／廠牌" oninput="renderList()">
-            <select id="status-filter" onchange="renderList()">
-                <option value="">全部狀態</option>
-                <option value="可借用">可借用</option>
-                <option value="借出中">借出中</option>
-            </select>
-        </div>
-        <table>
-            <thead><tr><th>編號</th><th>名稱</th><th class="hide-sm">廠牌</th><th>狀態</th></tr></thead>
-            <tbody id="list-body"><tr><td colspan="4" class="empty">載入中...</td></tr></tbody>
-        </table>
-    </div>
+            <div class="status-lists">
+                <section>
+                    <h2 class="heading">設備清單</h2>
+                    <div class="filter">
+                        <input id="search" type="text" placeholder="搜尋編號／名稱／廠牌" aria-label="搜尋設備" oninput="renderList()">
+                        <select id="status-filter" aria-label="依狀態篩選" onchange="renderList()">
+                            <option value="">全部狀態</option>
+                            <option value="可借用">可借用</option>
+                            <option value="借出中">借出中</option>
+                        </select>
+                    </div>
+                    <table>
+                        <thead><tr><th>編號</th><th>名稱</th><th class="hide-sm">廠牌</th><th>狀態</th></tr></thead>
+                        <tbody id="list-body"><tr><td colspan="4" class="empty">載入中...</td></tr></tbody>
+                    </table>
+                </section>
 
-    <div class="section">
-        <h3 id="log-title">借還紀錄</h3>
-        <table>
-            <thead><tr><th>時間</th><th>編號</th><th>名稱</th><th>動作</th><th>使用者</th><th class="hide-sm">更新後狀態</th></tr></thead>
-            <tbody id="log-body"><tr><td colspan="6" class="empty">載入中...</td></tr></tbody>
-        </table>
+                <section>
+                    <h2 class="heading" id="log-title">借還紀錄</h2>
+                    <table>
+                        <thead><tr><th>時間</th><th>編號</th><th class="hide-sm">名稱</th><th>動作</th><th>使用者</th><th class="hide-sm">更新後狀態</th></tr></thead>
+                        <tbody id="log-body"><tr><td colspan="6" class="empty">載入中...</td></tr></tbody>
+                    </table>
+                </section>
+            </div>
+        </main>
     </div>
 
     <script>
@@ -151,8 +125,8 @@
             }
             body.innerHTML = records.map(r => {
                 const cls = r.action === "借用" ? "act-borrow" : "act-return";
-                return `<tr><td>${esc(r.time)}</td><td>${esc(r.id)}</td><td>${esc(r.name)}</td>` +
-                       `<td class="${cls}">${esc(r.action)}</td><td>${esc(r.userName || r.userId || "-")}</td>` +
+                return `<tr><td class="nowrap">${esc(r.time)}</td><td>${esc(r.id)}</td><td class="hide-sm">${esc(r.name)}</td>` +
+                       `<td class="${cls}">${esc(r.action)}</td><td class="nowrap">${esc(r.userName || r.userId || "-")}</td>` +
                        `<td class="hide-sm">${badge(r.status)}</td></tr>`;
             }).join('');
         }
