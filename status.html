@@ -3,18 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#000000">
-    <title>設備狀態總覽</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;600&display=swap">
-    <link rel="stylesheet" href="theme.css?v=1">
-    <script src="auth.js?v=8"></script>
+    <meta name="theme-color" content="#ffffff">
+    <title>總覽｜設備借還</title>
+    <link rel="stylesheet" href="theme.css?v=2">
+    <script src="auth.js?v=9"></script>
 </head>
 <body>
     <div class="page">
         <header class="nav">
-            <a class="logo" href="index.html" aria-label="設備借還系統"><svg viewBox="0 0 20 20" aria-hidden="true"><defs><linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8052ff"/><stop offset="1" stop-color="#15846e"/></linearGradient></defs><path d="M3 2.5 18 8 7.5 18z" fill="url(#logo-g)"/></svg><span>設備借還</span></a>
+            <a class="logo" href="index.html">設備借還</a>
             <nav class="nav-links" aria-label="頁面">
                 <a href="index.html">掃描</a>
                 <a class="active" href="status.html" aria-current="page">總覽</a>
@@ -23,47 +20,42 @@
         </header>
 
         <main class="status">
-            <section class="status-intro">
-                <h1 class="eyebrow">設備狀態總覽</h1>
-                <div class="summary">
-                    <!-- 點擊統計數字可切換清單：全部／可借用／借出中 -->
-                    <div class="card active" data-filter="" role="button" tabindex="0" title="顯示全部設備"><div class="num" id="n-total">-</div><div class="label">設備總數</div></div>
-                    <div class="card ok" data-filter="可借用" role="button" tabindex="0" title="只顯示可借用的設備"><div class="num" id="n-ok">-</div><div class="label">可借用</div></div>
-                    <div class="card out" data-filter="借出中" role="button" tabindex="0" title="只顯示借出中的設備"><div class="num" id="n-out">-</div><div class="label">借出中</div></div>
+            <!-- 點擊統計數字可切換清單 -->
+            <div class="summary">
+                <div class="card active" data-filter="" role="button" tabindex="0"><div class="num" id="n-total">-</div><div class="label">全部</div></div>
+                <div class="card ok" data-filter="可借用" role="button" tabindex="0"><div class="num" id="n-ok">-</div><div class="label">可借用</div></div>
+                <div class="card out" data-filter="借出中" role="button" tabindex="0"><div class="num" id="n-out">-</div><div class="label">借出中</div></div>
+            </div>
+            <div class="toolbar">
+                <button id="refresh-btn" class="btn small" type="button" onclick="loadAll()">更新</button>
+                <label class="check"><input type="checkbox" id="auto" checked> 自動更新</label>
+                <span id="updated"></span>
+            </div>
+            <div id="error" role="alert"></div>
+
+            <section>
+                <h2>設備</h2>
+                <div class="filter">
+                    <input id="search" type="text" placeholder="搜尋" aria-label="搜尋設備" oninput="renderList()">
+                    <select id="status-filter" aria-label="狀態" onchange="renderList()">
+                        <option value="">全部</option>
+                        <option value="可借用">可借用</option>
+                        <option value="借出中">借出中</option>
+                    </select>
                 </div>
-                <div class="toolbar">
-                    <button id="refresh-btn" class="btn" type="button" onclick="loadAll()">立即更新</button>
-                    <label class="check"><input type="checkbox" id="auto" checked> 每 10 秒自動更新</label>
-                    <span id="updated" class="caption">載入中...</span>
-                </div>
-                <div id="error" role="alert"></div>
+                <table>
+                    <thead><tr><th>編號</th><th>名稱</th><th class="hide-sm">廠牌</th><th>狀態</th></tr></thead>
+                    <tbody id="list-body"><tr><td colspan="4" class="empty"></td></tr></tbody>
+                </table>
             </section>
 
-            <div class="status-lists">
-                <section>
-                    <h2 class="heading">設備清單</h2>
-                    <div class="filter">
-                        <input id="search" type="text" placeholder="搜尋編號／名稱／廠牌" aria-label="搜尋設備" oninput="renderList()">
-                        <select id="status-filter" aria-label="依狀態篩選" onchange="renderList()">
-                            <option value="">全部狀態</option>
-                            <option value="可借用">可借用</option>
-                            <option value="借出中">借出中</option>
-                        </select>
-                    </div>
-                    <table>
-                        <thead><tr><th>編號</th><th>名稱</th><th class="hide-sm">廠牌</th><th>狀態</th></tr></thead>
-                        <tbody id="list-body"><tr><td colspan="4" class="empty">載入中...</td></tr></tbody>
-                    </table>
-                </section>
-
-                <section>
-                    <h2 class="heading" id="log-title">借還紀錄</h2>
-                    <table>
-                        <thead><tr><th>時間</th><th>編號</th><th class="hide-sm">名稱</th><th>動作</th><th>使用者</th><th class="hide-sm">更新後狀態</th></tr></thead>
-                        <tbody id="log-body"><tr><td colspan="6" class="empty">載入中...</td></tr></tbody>
-                    </table>
-                </section>
-            </div>
+            <section>
+                <h2 id="log-title">紀錄</h2>
+                <table>
+                    <thead><tr><th>時間</th><th>編號</th><th class="hide-sm">名稱</th><th>動作</th><th>使用者</th><th class="hide-sm">狀態</th></tr></thead>
+                    <tbody id="log-body"><tr><td colspan="6" class="empty"></td></tr></tbody>
+                </table>
+            </section>
         </main>
     </div>
 
@@ -106,7 +98,7 @@
             });
             const body = document.getElementById('list-body');
             if (!rows.length) {
-                body.innerHTML = '<tr><td colspan="4" class="empty">沒有符合的設備</td></tr>';
+                body.innerHTML = '<tr><td colspan="4" class="empty">沒有設備</td></tr>';
                 return;
             }
             body.innerHTML = rows.map(it =>
@@ -117,10 +109,10 @@
         // scope 為 "mine" 時後台只回傳自己的紀錄；管理員職稱會拿到 "all"
         function renderLog(records, scope) {
             const mine = scope !== "all";
-            document.getElementById('log-title').innerText = mine ? "我的借還紀錄" : "最近借還紀錄（所有人）";
+            document.getElementById('log-title').innerText = mine ? "我的紀錄" : "全部紀錄";
             const body = document.getElementById('log-body');
             if (!records.length) {
-                body.innerHTML = '<tr><td colspan="6" class="empty">' + (mine ? "你還沒有借還紀錄" : "尚無紀錄") + '</td></tr>';
+                body.innerHTML = '<tr><td colspan="6" class="empty">' + "沒有紀錄" + '</td></tr>';
                 return;
             }
             body.innerHTML = records.map(r => {
@@ -145,12 +137,12 @@
                 document.getElementById('n-total').innerText = items.length;
                 document.getElementById('n-ok').innerText = items.filter(i => i.status === "可借用").length;
                 document.getElementById('n-out').innerText = items.filter(i => i.status === "借出中").length;
-                document.getElementById('updated').innerText = "最後更新：" + (listRes.updatedAt || new Date().toLocaleString());
+                document.getElementById('updated').innerText = (listRes.updatedAt || "").split(" ")[1] || "";   // 只顯示時間
                 renderList();
                 renderLog(logRes.records || [], logRes.scope);
             } catch (err) {
                 console.error(err);
-                document.getElementById('error').innerText = "讀取資料失敗，請確認 GAS 網址與部署狀態。";
+                document.getElementById('error').innerText = "讀取失敗";
             } finally {
                 btn.disabled = false;
             }

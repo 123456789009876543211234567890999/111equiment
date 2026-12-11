@@ -113,13 +113,13 @@ function checkIdle() {
     showIdleCountdown();
 }
 
-/** 在登入者列顯示「1:32 後自動登出」，剩不到 30 秒時加上 low 樣式提醒 */
+/** 在「登出」旁顯示距離自動登出還剩多久（例如 1:32），剩不到 30 秒時加上 low 樣式提醒 */
 function showIdleCountdown() {
     const el = document.querySelector(".idle-timer");
     if (!el) return;
     const last = lastActiveAt() || Date.now();
     const left = Math.max(0, Math.ceil((IDLE_LIMIT_MS - (Date.now() - last)) / 1000));
-    el.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") + " 後自動登出";
+    el.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
     el.classList.toggle("low", left < 30);
 }
 
@@ -181,7 +181,7 @@ function createCaptchaBox(img, input, refreshBtn, showError) {
             img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(data.svg);
         } catch (err) {
             console.error(err);
-            showError("無法取得驗證碼，請按「換一張」再試。");
+            showError("無法取得驗證碼");
         }
         refreshBtn.disabled = false;
     }
@@ -196,12 +196,13 @@ async function logout() {
     location.replace(LOGIN_PAGE);
 }
 
-/** 在指定元素顯示「姓名（職稱）」、自動登出的倒數與「登出」。樣式在 theme.css */
+/** 在指定元素顯示姓名、「登出」與自動登出的倒數。樣式在 theme.css */
 function renderUserBar(el, session) {
     el.textContent = "";
     const who = document.createElement("span");
     who.className = "user-name";
-    who.textContent = session.user.name + (session.user.role ? "（" + session.user.role + "）" : "");
+    who.textContent = session.user.name;
+    if (session.user.role) who.title = session.user.role;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "logout-btn";
@@ -209,6 +210,7 @@ function renderUserBar(el, session) {
     btn.addEventListener("click", () => { btn.disabled = true; logout(); });
     const timer = document.createElement("span");
     timer.className = "idle-timer";
-    el.append(who, timer, btn);
+    timer.title = "沒有操作時自動登出的倒數";
+    el.append(who, btn, timer);
     showIdleCountdown();
 }
