@@ -7,7 +7,7 @@
 const API_URL = "https://script.google.com/macros/s/AKfycbw432Celfrlcg_6OJvkn8UmYfKvHcXFpQSeF0AD3U_Qz7yLnpH1RffnQoAQsL1NUbGK/exec";
 
 // 沒有操作幾分鐘後自動登出（後台 Code.gs 的 SESSION_SECONDS 需略大於這個值）
-const IDLE_MINUTES = 5;
+const IDLE_MINUTES = 2;
 
 const SESSION_KEY = "equipment_session";
 const ACTIVE_KEY = "equipment_last_active";   // 最後一次操作的時間，分頁之間共用
