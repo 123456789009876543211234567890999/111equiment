@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>設備狀態總覽</title>
-    <script src="auth.js?v=6"></script>
+    <script src="auth.js?v=7"></script>
     <style>
         * { box-sizing: border-box; }
         body { font-family: sans-serif; margin: 0; padding: 16px; background: #f8f9fa; color: #222; }
@@ -21,6 +21,10 @@
         .card .label { font-size: 13px; color: #666; }
         .card.ok .num { color: #198754; }
         .card.out .num { color: #dc3545; }
+        .card[data-filter] { cursor: pointer; border: 2px solid transparent; -webkit-tap-highlight-color: transparent; }
+        .card[data-filter].active { border-color: #0d6efd; background: #f0f6ff; }
+        .card.ok[data-filter].active { border-color: #198754; background: #f1faf5; }
+        .card.out[data-filter].active { border-color: #dc3545; background: #fdf3f4; }
 
         .section { background: #fff; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 12px; margin-bottom: 16px; max-width: 900px; margin-left: auto; margin-right: auto; }
         .section h3 { margin: 4px 0 10px; font-size: 17px; }
@@ -59,9 +63,10 @@
     <div id="error"></div>
 
     <div class="summary">
-        <div class="card"><div class="num" id="n-total">-</div><div class="label">設備總數</div></div>
-        <div class="card ok"><div class="num" id="n-ok">-</div><div class="label">可借用</div></div>
-        <div class="card out"><div class="num" id="n-out">-</div><div class="label">借出中</div></div>
+        <!-- 點擊統計數字可切換下方清單：全部／可借用／借出中 -->
+        <div class="card active" data-filter="" role="button" tabindex="0" title="顯示全部設備"><div class="num" id="n-total">-</div><div class="label">設備總數</div></div>
+        <div class="card ok" data-filter="可借用" role="button" tabindex="0" title="只顯示可借用的設備"><div class="num" id="n-ok">-</div><div class="label">可借用</div></div>
+        <div class="card out" data-filter="借出中" role="button" tabindex="0" title="只顯示借出中的設備"><div class="num" id="n-out">-</div><div class="label">借出中</div></div>
     </div>
 
     <div class="section">
@@ -108,9 +113,18 @@
             return '<span class="badge other">' + esc(status || "未設定") + '</span>';
         }
 
+        // 點擊上方的統計數字：切換清單要顯示全部、可借用或借出中
+        document.querySelectorAll('.card[data-filter]').forEach(card => {
+            const pick = () => { document.getElementById('status-filter').value = card.dataset.filter; renderList(); };
+            card.addEventListener('click', pick);
+            card.addEventListener('keydown', ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(); } });
+        });
+
         function renderList() {
             const q = document.getElementById('search').value.trim().toLowerCase();
             const sf = document.getElementById('status-filter').value;
+            // 讓統計卡片的外框跟著目前的篩選條件（用下拉選單切換時也會同步）
+            document.querySelectorAll('.card[data-filter]').forEach(card => card.classList.toggle('active', card.dataset.filter === sf));
             const rows = items.filter(it => {
                 if (sf && it.status !== sf) return false;
                 if (!q) return true;

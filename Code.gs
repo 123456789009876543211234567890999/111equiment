@@ -55,9 +55,9 @@ var ADMIN_ROLES = ["admin", "管理員"];
 // true：顯示「這台設備是由 某某 借出的」，方便找人；false：只顯示「由其他人借出」。
 var SHOW_BORROWER_NAME = true;
 
-// 沒有操作多久後 token 失效。前台在 5 分鐘無操作時會自動登出（auth.js 的 IDLE_MINUTES），
+// 沒有操作多久後 token 失效。前台在 2 分鐘無操作時會自動登出（auth.js 的 IDLE_MINUTES），
 // 這裡多留 1 分鐘緩衝，避免前台還沒登出、後台先失效。
-var SESSION_SECONDS = 360;
+var SESSION_SECONDS = 180;
 var CAPTCHA_SECONDS = 300;     // 驗證碼有效時間：5 分鐘
 var CAPTCHA_LENGTH = 4;        // 驗證碼位數
 var MAX_LOGIN_FAILS = 5;       // 連續輸入錯誤幾次後鎖定
