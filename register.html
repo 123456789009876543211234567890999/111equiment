@@ -3,70 +3,56 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#000000">
-    <title>建立帳號｜設備借用系統</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;600&display=swap">
-    <link rel="stylesheet" href="theme.css?v=1">
-    <script src="auth.js?v=8"></script>
+    <meta name="theme-color" content="#ffffff">
+    <title>建立帳號｜設備借還</title>
+    <link rel="stylesheet" href="theme.css?v=2">
+    <script src="auth.js?v=9"></script>
 </head>
-<body data-ambient>
+<body>
     <div class="page">
         <header class="nav">
-            <a class="logo" href="index.html" aria-label="設備借還系統"><svg viewBox="0 0 20 20" aria-hidden="true"><defs><linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8052ff"/><stop offset="1" stop-color="#15846e"/></linearGradient></defs><path d="M3 2.5 18 8 7.5 18z" fill="url(#logo-g)"/></svg><span>設備借還</span></a>
+            <a class="logo" href="index.html">設備借還</a>
             <nav class="nav-links" aria-label="頁面">
                 <a href="login.html">登入</a>
                 <a class="active" href="register.html" aria-current="page">建立帳號</a>
             </nav>
         </header>
 
-        <main class="hero">
-            <div class="hero-copy">
-                <p class="eyebrow">建立帳號</p>
-                <h1 class="heading-lg">申請一個帳號。</h1>
-                <p class="lead">送出後帳號會先是「待審核」，管理員啟用之後就可以登入。</p>
-
-                <form class="form" id="register-form" autocomplete="off">
-                    <div class="field">
-                        <label for="user">帳號</label>
-                        <input id="user" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="4" maxlength="20" pattern="[A-Za-z0-9]{4,20}" required autofocus>
-                        <small>4 到 20 個英文字母或數字，之後用它登入</small>
-                    </div>
-                    <div class="field">
-                        <label for="name">姓名</label>
-                        <input id="name" name="name" type="text" autocomplete="name" maxlength="20" required>
-                        <small>會顯示在畫面上並寫入借還紀錄</small>
-                    </div>
-                    <div class="field">
-                        <label for="password">密碼</label>
-                        <input id="password" name="password" type="password" autocomplete="new-password" minlength="4" maxlength="50" required>
-                        <small>至少 4 個字元</small>
-                    </div>
-                    <div class="field">
-                        <label for="password2">再輸入一次密碼</label>
-                        <input id="password2" name="password2" type="password" autocomplete="new-password" minlength="4" maxlength="50" required>
-                    </div>
-                    <div class="field">
-                        <label for="captcha">驗證碼（請輸入圖片中的 4 個數字）</label>
-                        <div class="captcha-row">
-                            <img id="captcha-img" alt="驗證碼圖片">
-                            <button id="captcha-refresh" class="link" type="button">換一張</button>
-                        </div>
-                        <input id="captcha" name="captcha" type="text" inputmode="numeric" maxlength="4" autocomplete="off" required>
-                    </div>
-                    <div class="actions">
-                        <button id="submit-btn" class="btn" type="submit">建立帳號</button>
-                        <a class="link" href="login.html">已經有帳號了？回登入頁</a>
-                    </div>
-                    <div id="msg" role="alert"></div>
-                </form>
-
-                <!-- 建立成功後顯示 -->
-                <div id="done">
-                    <p id="done-text"></p>
-                    <a class="btn" href="login.html">回登入頁</a>
+        <main class="auth">
+            <h1>建立帳號</h1>
+            <form id="register-form" autocomplete="off">
+                <div class="field">
+                    <label for="user">帳號</label>
+                    <input id="user" name="username" type="text" placeholder="4–20 個英數字" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="4" maxlength="20" pattern="[A-Za-z0-9]{4,20}" required autofocus>
                 </div>
+                <div class="field">
+                    <label for="name">姓名</label>
+                    <input id="name" name="name" type="text" autocomplete="name" maxlength="20" required>
+                </div>
+                <div class="field">
+                    <label for="password">密碼</label>
+                    <input id="password" name="password" type="password" placeholder="至少 4 個字元" autocomplete="new-password" minlength="4" maxlength="50" required>
+                </div>
+                <div class="field">
+                    <label for="password2">確認密碼</label>
+                    <input id="password2" name="password2" type="password" autocomplete="new-password" minlength="4" maxlength="50" required>
+                </div>
+                <div class="field">
+                    <label for="captcha">驗證碼</label>
+                    <div class="captcha-row">
+                        <img id="captcha-img" alt="驗證碼圖片">
+                        <button id="captcha-refresh" class="link" type="button">換一張</button>
+                    </div>
+                    <input id="captcha" name="captcha" type="text" inputmode="numeric" maxlength="4" autocomplete="off" required>
+                </div>
+                <button id="submit-btn" class="btn block" type="submit">建立帳號</button>
+                <div id="msg" role="alert"></div>
+            </form>
+
+            <!-- 建立成功後顯示 -->
+            <div id="done">
+                <p id="done-text"></p>
+                <a class="btn" href="login.html">登入</a>
             </div>
         </main>
     </div>
@@ -92,11 +78,11 @@
             // 先在瀏覽器檢查，省得白白用掉一張驗證碼；後台仍會再檢查一次
             if (!/^[A-Za-z0-9]{4,20}$/.test(user)) { showError("帳號須為 4 到 20 個英文字母或數字"); return; }
             if (!name) { showError("請輸入姓名"); return; }
-            if (password.length < 4) { showError("密碼至少要 4 個字元"); return; }
-            if (password !== document.getElementById('password2').value) { showError("兩次輸入的密碼不一樣"); return; }
+            if (password.length < 4) { showError("密碼至少 4 個字元"); return; }
+            if (password !== document.getElementById('password2').value) { showError("兩次密碼不一致"); return; }
 
             btn.disabled = true;
-            setMsg("busy", "建立中...");
+            setMsg("busy", "建立中");
             try {
                 const data = await api({
                     action: "register",
@@ -122,11 +108,10 @@
                 if (data.code === "bad_captcha") captchaInput.focus();
             } catch (err) {
                 console.error(err);
-                showError("系統連線錯誤，請稍後再試。");
+                showError("連線錯誤");
             }
             btn.disabled = false;
         });
     </script>
-    <script src="theme.js?v=1"></script>
 </body>
 </html>

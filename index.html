@@ -3,19 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#000000">
-    <title>設備掃描借用／歸還系統</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;600&display=swap">
-    <link rel="stylesheet" href="theme.css?v=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>掃描｜設備借還</title>
+    <link rel="stylesheet" href="theme.css?v=2">
     <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
-    <script src="auth.js?v=8"></script>
+    <script src="auth.js?v=9"></script>
 </head>
 <body>
     <div class="page">
         <header class="nav">
-            <a class="logo" href="index.html" aria-label="設備借還系統"><svg viewBox="0 0 20 20" aria-hidden="true"><defs><linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8052ff"/><stop offset="1" stop-color="#15846e"/></linearGradient></defs><path d="M3 2.5 18 8 7.5 18z" fill="url(#logo-g)"/></svg><span>設備借還</span></a>
+            <a class="logo" href="index.html">設備借還</a>
             <nav class="nav-links" aria-label="頁面">
                 <a class="active" href="index.html" aria-current="page">掃描</a>
                 <a href="status.html" target="_blank" rel="noopener">總覽</a>
@@ -24,29 +21,14 @@
         </header>
 
         <main class="scan">
-            <!-- 模式：最大的字就是目前的模式 -->
-            <section>
-                <p class="eyebrow">目前模式</p>
-                <div class="mode-head">
-                    <h1 class="display" id="mode-title">借用</h1>
-                    <div id="mode-bar" class="mode-bar" role="group" aria-label="切換借用或歸還">
-                        <button id="btn-borrow" class="mode-btn active" type="button" aria-pressed="true" onclick="setMode('borrow')">借用</button>
-                        <button id="btn-return" class="mode-btn" type="button" aria-pressed="false" onclick="setMode('return')">歸還</button>
-                    </div>
-                </div>
-                <p class="lead" id="mode-hint">掃描後，設備狀態會改為「借出中」。</p>
-            </section>
-
-            <!-- 相機與掃描結果 -->
-            <section class="scan-stage">
-                <div id="reader"></div>
-                <div class="camera-field">
-                    <label class="field-label" for="camera-select">鏡頭</label>
-                    <select id="camera-select"></select>
-                </div>
-                <!-- 手機上固定在螢幕底部，掃完不用捲動就看得到結果 -->
-                <div id="result" data-state="idle" role="status" aria-live="polite">相機啟動中，請稍候...</div>
-            </section>
+            <div id="mode-bar" class="mode-bar" role="group" aria-label="模式">
+                <button id="btn-borrow" class="mode-btn active" type="button" aria-pressed="true" onclick="setMode('borrow')">借用</button>
+                <button id="btn-return" class="mode-btn" type="button" aria-pressed="false" onclick="setMode('return')">歸還</button>
+            </div>
+            <div id="reader"></div>
+            <div class="camera-field"><select id="camera-select" aria-label="鏡頭"></select></div>
+            <!-- 手機上固定在螢幕底部 -->
+            <div id="result" data-state="idle" role="status" aria-live="polite">相機啟動中</div>
         </main>
     </div>
 
@@ -68,6 +50,15 @@
             resultDiv.innerText = text;
         }
 
+        // 後台的訊息比較長。畫面上已經用大字寫了「成功／失敗」，這裡只留設備與人名
+        function tidy(message) {
+            return String(message)
+                .replace(/^(借用|歸還)(成功|失敗)！\s*/, "")
+                .split("\n").filter(line => line.trim() !== "" && !line.startsWith("狀態已更新為"))
+                .map(line => line.replace(/^(\S+) \1(?=\s)/, "$1"))      // 廠牌與名稱開頭相同時只留一個（ASUS ASUS … → ASUS …）
+                .join("\n");
+        }
+
         // 切換借用／歸還模式
         function setMode(mode) {
             currentMode = mode;
@@ -77,12 +68,7 @@
             btnReturn.classList.toggle("active", mode === "return");
             btnBorrow.setAttribute("aria-pressed", String(mode === "borrow"));
             btnReturn.setAttribute("aria-pressed", String(mode === "return"));
-            // 頁面最大的字就是目前的模式，一眼就知道現在掃下去是借還是還
-            document.getElementById('mode-title').innerText = mode === "borrow" ? "借用" : "歸還";
-            document.getElementById('mode-hint').innerText = mode === "borrow"
-                ? "掃描後，設備狀態會改為「借出中」。"
-                : "掃描後，設備狀態會改為「可借用」。只有借出的人可以歸還。";
-            if (!isProcessing) showResult("idle", "請對準 QR Code 進行掃描...");
+            if (!isProcessing) showResult("idle", "對準 QR Code");
         }
 
         function onScanSuccess(decodedText) {
@@ -97,19 +83,19 @@
             decodedText = decodedText.trim();
 
             const actionText = currentMode === "borrow" ? "借用" : "歸還";
-            showResult("busy", `讀取到編號：${decodedText}\n${actionText}處理中...`);
+            showResult("busy", `${decodedText} ${actionText}中`);
 
             // 依目前模式把 action 與登入 token 一起送給後台
             api({ action: currentMode, id: decodedText })
                 .then(data => {
-                    showResult(data.ok ? "ok" : "error", data.message || (data.ok ? "完成" : "操作失敗"));
+                    showResult(data.ok ? "ok" : "error", tidy(data.message || ""));
                     setTimeout(() => {
                         isProcessing = false;
-                        showResult("idle", "請對準下一個 QR Code 進行掃描...");
+                        showResult("idle", "對準下一個 QR Code");
                     }, 3500);
                 })
                 .catch(error => {
-                    showResult("error", "系統連線錯誤！");
+                    showResult("error", "連線錯誤");
                     setTimeout(() => { isProcessing = false; }, 3500);
                 });
         }
@@ -117,7 +103,7 @@
         // 啟動指定鏡頭的函數
         function startCamera(cameraId) {
             html5QrCode.start(cameraId, config, onScanSuccess)
-                .then(() => { showResult("idle", "請對準 QR Code 進行掃描..."); })
+                .then(() => { showResult("idle", "對準 QR Code"); })
                 .catch(err => { console.error(err); });
         }
 
@@ -144,7 +130,7 @@
                 });
             }
         }).catch(err => {
-            showResult("error", "無法取得相機清單，請確認權限。");
+            showResult("error", "無法使用相機，請允許相機權限");
         });
     </script>
 </body>
